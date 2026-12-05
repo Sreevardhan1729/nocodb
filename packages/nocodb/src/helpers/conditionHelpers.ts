@@ -18,43 +18,32 @@ const CURRENT_USER_FILTER_TYPES = new Set<string>([
 const NO_CURRENT_USER = '___false';
 
 /**
- * Replace whole `@me` tokens in a filter value, mirroring
- * `isFilterValueConsistOf` from `dbHelpers` (kept local so the resolver does
- * not pull the whole DB helper module into the filter hot path).
+ * Replace whole `@me` tokens in a user-field filter value.
  *
- * Values are either a comma-separated string or an array. Only exact tokens
- * are replaced; substrings and emails are left untouched.
+ * `Filter.value` is a `TEXT` column, so this is always a comma-separated
+ * string (multi-user operators store `id1,id2`). Only exact tokens are
+ * replaced; substrings and emails are left untouched.
+ *
+ * Returns the rewritten value, or `undefined` when there is no token to
+ * replace.
  */
 const replaceCurrentUserToken = (
-  value: unknown,
+  value: Filter['value'],
   replacement: string,
-): { exists: boolean; value?: unknown } => {
-  const isToken = (entry: unknown) =>
-    typeof entry === 'string' &&
-    entry.trim().toLowerCase() === CURRENT_USER_TOKEN;
+): string | undefined => {
+  if (typeof value !== 'string') return undefined;
 
-  if (Array.isArray(value)) {
-    const exists = value.some(isToken);
-    return {
-      exists,
-      value: exists
-        ? value.map((entry) => (isToken(entry) ? replacement : entry))
-        : value,
-    };
-  }
+  let replaced = false;
+  const next = value
+    .split(',')
+    .map((part) => {
+      if (part.trim().toLowerCase() !== CURRENT_USER_TOKEN) return part;
+      replaced = true;
+      return replacement;
+    })
+    .join(',');
 
-  if (typeof value === 'string') {
-    const parts = value.split(',');
-    const exists = parts.some(isToken);
-    return {
-      exists,
-      value: exists
-        ? parts.map((part) => (isToken(part) ? replacement : part)).join(',')
-        : value,
-    };
-  }
-
-  return { exists: false };
+  return replaced ? next : undefined;
 };
 
 /**
@@ -85,5 +74,5 @@ export const handleCurrentUserFilter = (
     userId ?? NO_CURRENT_USER,
   );
 
-  if (result.exists) setVal(result.value as string);
+  if (result !== undefined) setVal(result);
 };

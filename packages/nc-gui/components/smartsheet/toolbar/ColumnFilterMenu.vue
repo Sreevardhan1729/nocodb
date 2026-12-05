@@ -278,12 +278,19 @@ const checkForCurrentUserFilter = (currentFilters: FilterType[] = []) => {
     if (hasCurrentUserFilter) return
 
     for (const eachFilter of filters) {
+      if (!eachFilter) continue
+
+      // Removed filters are only marked as deleted until the view is saved;
+      // ignore them so the badge clears immediately.
+      if ((eachFilter as { status?: string }).status === 'delete') continue
+
       if (eachFilter.is_group && eachFilter.children?.length) {
         extractFilterArray(eachFilter.children)
       } else if (
+        typeof eachFilter.value === 'string' &&
         eachFilter.fk_column_id &&
         userColumnIds.value.includes(eachFilter.fk_column_id) &&
-        eachFilter.value?.includes(CURRENT_USER_TOKEN)
+        eachFilter.value.includes(CURRENT_USER_TOKEN)
       ) {
         hasCurrentUserFilter = true
       }
@@ -309,7 +316,7 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  [smatsheetAllFilters, nestedFilters, allFilters, filtersFromUrlParams],
+  [smatsheetAllFilters, nestedFilters, allFilters, filtersFromUrlParams, nonDeletedFilters],
   () => {
     isCurrentUserFilterPresent.value = checkForCurrentUserFilter(
       !ncIsEmptyObject(allFilters.value)

@@ -9,7 +9,9 @@ export function useColumnFilteredOrSorted() {
   const isCellColouringEnabled = false
 
   const userColumnIds = computed(() =>
-    ((meta.value as TableType)?.columns || []).filter((c) => c.uidt === UITypes.User).map((c) => c.id),
+    ((meta.value as TableType)?.columns || [])
+      .filter((c) => [UITypes.User, UITypes.CreatedBy, UITypes.LastModifiedBy].includes(c.uidt as UITypes))
+      .map((c) => c.id),
   )
 
   const filteredColumnIds = computed(() => {

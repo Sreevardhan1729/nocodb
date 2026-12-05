@@ -115,7 +115,10 @@ const isFormListView = computed(() => !isEditColumn.value && isForm.value && par
 
 const options = computed(() => {
   const currentUserField: any[] = []
-  if (isEeUI && (isInFilter.value || isEditColumn.value) && showEEFeatures.value) {
+  // The current-user token is available for filters everywhere; in the EE
+  // build it is also offered for column defaults behind the plan gate.
+  const canUseCurrentUserToken = isEeUI ? (isInFilter.value || isEditColumn.value) && showEEFeatures.value : isInFilter.value
+  if (canUseCurrentUserToken) {
     currentUserField.push({
       id: CURRENT_USER_TOKEN,
       display_name: t('title.currentUser'),

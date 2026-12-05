@@ -297,33 +297,31 @@ const checkForCurrentUserFilter = (currentFilters: FilterType[] = []) => {
   return hasCurrentUserFilter
 }
 
-if (isEeUI) {
-  const reloadViewDataListener = async (params: any) => {
-    if (params?.isFormFieldFilters) return
-    isCurrentUserFilterPresent.value = checkForCurrentUserFilter(Object.values(allFilters.value).flat(Infinity) as FilterType[])
-  }
-
-  reloadViewDataEventHook.on(reloadViewDataListener)
-
-  onBeforeUnmount(() => {
-    reloadViewDataEventHook.off(reloadViewDataListener)
-  })
-
-  watch(
-    [smatsheetAllFilters, nestedFilters, allFilters, filtersFromUrlParams],
-    () => {
-      isCurrentUserFilterPresent.value = checkForCurrentUserFilter(
-        !ncIsEmptyObject(allFilters.value)
-          ? (Object.values(allFilters.value).flat(Infinity) as FilterType[])
-          : [...smatsheetAllFilters.value, ...nestedFilters.value],
-      )
-    },
-    {
-      deep: true,
-      immediate: true,
-    },
-  )
+const reloadViewDataListener = async (params: any) => {
+  if (params?.isFormFieldFilters) return
+  isCurrentUserFilterPresent.value = checkForCurrentUserFilter(Object.values(allFilters.value).flat(Infinity) as FilterType[])
 }
+
+reloadViewDataEventHook.on(reloadViewDataListener)
+
+onBeforeUnmount(() => {
+  reloadViewDataEventHook.off(reloadViewDataListener)
+})
+
+watch(
+  [smatsheetAllFilters, nestedFilters, allFilters, filtersFromUrlParams],
+  () => {
+    isCurrentUserFilterPresent.value = checkForCurrentUserFilter(
+      !ncIsEmptyObject(allFilters.value)
+        ? (Object.values(allFilters.value).flat(Infinity) as FilterType[])
+        : [...smatsheetAllFilters.value, ...nestedFilters.value],
+    )
+  },
+  {
+    deep: true,
+    immediate: true,
+  },
+)
 
 watch(
   () => nonDeletedFilters.value.length,

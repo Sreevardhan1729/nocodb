@@ -84,9 +84,9 @@ export class McpController {
     };
   }
 
-  // Same reason as the `context.user` mirror above. BaseModelSqlv2.checkPermission
-  // reads `req.permissions` and treats an absent list as "no grant configured",
-  // i.e. allow — so an unset list silently disables every table and field grant.
+  // Same reason as the `context.user` mirror above. Table visibility checks read
+  // `context.permissions` and load it on first use, so preloading it here just
+  // saves the lookup.
   protected async loadPermissions(
     context: NcContext,
     req: NcRequest & { permissions?: Permission[] },

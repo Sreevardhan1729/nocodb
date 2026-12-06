@@ -5029,7 +5029,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       undo?: boolean;
       apiVersion?: NcApiVersion;
       onInsertedPks?: (pks: (string | number)[]) => void;
-      /** Consumed by the EE override to skip per-field edit-permission checks. */
+      /** Trusted internal copies only: skips the table record-add check. */
       skipPermissionCheck?: boolean;
       /** Trusted internal copy paths only — see `prepareNocoData`. */
       skipAttachmentOwnershipCheck?: boolean;
@@ -6523,8 +6523,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     req: NcRequest,
     params?: {
       allowSystemColumn?: boolean;
-      // Honored by the EE override (skips the TABLE_RECORD_ADD check for trusted
-      // internal copies — duplication / snapshot / import). No-op in CE.
+      // Skips the TABLE_RECORD_ADD check for trusted internal copies —
+      // duplication / snapshot / import.
       skipPermissionCheck?: boolean;
     },
   ): Promise<void> {

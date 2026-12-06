@@ -327,6 +327,9 @@ export default class Permission {
     },
     ncMeta = Noco.ncMeta,
   ): Promise<boolean> {
+    // Intentionally fail-open: no grant means the default applies, and the route
+    // ACL already decides who gets that. A caller with no id is the opposite:
+    // it can never match a grant, so it fails closed.
     if (!permissionObj) return true;
     if (!user?.id) return false;
 

@@ -1,6 +1,8 @@
 import {
   type ColumnType,
   type LinkToAnotherRecordType,
+  PermissionEntity,
+  PermissionKey,
   type TableType,
   UITypes,
   type UserType,
@@ -112,6 +114,8 @@ export function useGridCellHandler(params: {
   // context, where inject() returns undefined and the composable throws.
   const { isUIAllowed } = useRoles()
 
+  const { isAllowed: isPermissionAllowed } = usePermissions()
+
   const { open: openDetachedExpandedFormRaw } = useExpandedFormDetached()
   const { open: openDetachedLongText } = useDetachedLongText()
 
@@ -147,6 +151,15 @@ export function useGridCellHandler(params: {
 
     const colOptions =
       viewLinkColumn && isLinksOrLTAR(viewLinkColumn) ? (viewLinkColumn.colOptions as LinkToAnotherRecordType) : undefined
+
+    // The linked record's table is hidden from this user: the chip is display only. Claims the click so nothing else reacts.
+    if (
+      colOptions?.fk_related_model_id &&
+      !isPermissionAllowed(PermissionEntity.TABLE, colOptions.fk_related_model_id, PermissionKey.TABLE_VISIBILITY)
+    ) {
+      return true
+    }
+
     // No grid target view: the form falls back to the column's default-view meta
     const viewId = getLinkTargetGridViewId(state.meta?.views, colOptions)
     const baseId = colOptions?.fk_related_base_id || viewLinkColumn?.base_id

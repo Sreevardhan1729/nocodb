@@ -231,7 +231,7 @@ watch(
 
             <!-- Permissions: secondary Reset -->
             <NcButton
-              v-else-if="openedViewsTab === 'permissions' && isEeUI"
+              v-else-if="openedViewsTab === 'permissions'"
               v-e="['c:table:tools:reset-permissions']"
               size="small"
               type="secondary"

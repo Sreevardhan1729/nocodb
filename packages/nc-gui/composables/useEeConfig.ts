@@ -78,7 +78,8 @@ export const useEeConfig = createSharedComposable(() => {
 
   const blockCellColoring = computed(() => true)
 
-  const blockTableAndFieldPermissions = computed(() => true)
+  // Table permissions work in CE. Field permissions have no UI yet, so there is nothing left to block.
+  const blockTableAndFieldPermissions = computed(() => false)
 
   const blockPrivateBases = computed(() => true)
 

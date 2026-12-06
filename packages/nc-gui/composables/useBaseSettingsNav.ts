@@ -116,7 +116,7 @@ export function useBaseSettingsNav() {
       !!base.value?.id,
   )
 
-  const canSeePermissions = computed(() => isEeUI && showEEFeatures.value && isUIAllowed('sourceCreate') && !!base.value?.id)
+  const canSeePermissions = computed(() => isUIAllowed('tablePermission') && !!base.value?.id)
 
   const canSeeDataSources = computed(() => isUIAllowed('sourceCreate') && !!base.value?.id && !isMobileMode.value)
 

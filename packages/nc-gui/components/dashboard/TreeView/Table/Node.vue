@@ -492,7 +492,7 @@ const restrictionReasons = computed(() => {
         ? environmentRestrictionReason('tableDuplicate', { source: source.value })
         : null,
     tablePermission:
-      isEeUI && table.value?.type === 'table' && showEEFeatures.value
+      table.value?.type === 'table'
         ? environmentRestrictionReason('tablePermission', { roles: baseRole?.value, source: source.value })
         : null,
     tableRowLevelSecurity:
@@ -521,10 +521,7 @@ const enabledOptions = computed(() => {
         (source.value?.is_meta || source.value?.is_local)) ||
       !!restrictionReasons.value.tableDuplicate,
     tablePermission:
-      (isEeUI &&
-        table.value?.type === 'table' &&
-        isUIAllowed('tablePermission', { roles: baseRole?.value, source: source.value }) &&
-        showEEFeatures.value) ||
+      (table.value?.type === 'table' && isUIAllowed('tablePermission', { roles: baseRole?.value, source: source.value })) ||
       !!restrictionReasons.value.tablePermission,
     tableRowLevelSecurity:
       (isEeUI &&
@@ -1011,7 +1008,7 @@ const isMmTable = computed(() => !!table.value?.mm)
       :base-id="base.id"
     />
     <DlgTablePermissions
-      v-if="table.id && isEeUI"
+      v-if="table.id"
       v-model:visible="isTablePermissionsDialogVisible"
       :table-id="table.id"
       :title="table.title"

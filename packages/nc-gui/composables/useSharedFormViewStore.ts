@@ -138,11 +138,24 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
 
   const allViewFilters = ref<Record<string, FilterType[]>>({})
 
-  const isAddingEmptyRowPermitted = computed(() =>
-    meta.value?.id
-      ? isAllowed(PermissionEntity.TABLE, meta.value.id, PermissionKey.TABLE_RECORD_ADD, { isFormView: true })
-      : true,
-  )
+  const isAddingEmptyRowPermitted = computed(() => {
+    const tableId = meta.value?.id
+
+    if (!tableId) return true
+
+    // A shared form's submitter is anonymous, so a grant on the table's record
+    // add never matches: blocked unless the grant is not enforced for forms.
+    const isBlockedByGrant = (sharedView.value as any)?.permissions?.some(
+      (permission: any) =>
+        permission.permission === PermissionKey.TABLE_RECORD_ADD &&
+        permission.entity_id === tableId &&
+        permission.enforce_for_form !== false,
+    )
+
+    if (isBlockedByGrant) return false
+
+    return isAllowed(PermissionEntity.TABLE, tableId, PermissionKey.TABLE_RECORD_ADD, { isFormView: true })
+  })
 
   // Guards the "redirect on submit" sink (`window.location.href = redirectUrl`).
   // `isSafeRedirectUrl` rejects control-char scheme smuggling and

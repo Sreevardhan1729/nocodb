@@ -146,6 +146,7 @@ import { customValidators } from '~/db/util/customValidators';
 import { NcError, OptionsNotExistsError } from '~/helpers/catchError';
 import { handleConstraintError } from '~/helpers/constraintErrorHandler';
 import { readsHiddenTable } from '~/helpers/tableHelpers';
+import { assertTableRecordPermission } from '~/helpers/tableRecordPermission';
 import {
   formatPgDateTime,
   padShortFraction,
@@ -6429,14 +6430,24 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     {
       cookie,
       skip_hooks = false,
+      skipPermissionCheck = false,
     }: {
       cookie: NcRequest;
       skip_hooks?: boolean;
-      // Honored by the EE override (skips the TABLE_RECORD_DELETE check for
-      // system sweeps). No-op in CE.
+      // Skips the TABLE_RECORD_DELETE check for trusted system sweeps.
       skipPermissionCheck?: boolean;
     },
   ) {
+    if (!skipPermissionCheck) {
+      await this.checkPermission({
+        entity: PermissionEntity.TABLE,
+        entityId: this.model.id,
+        permission: PermissionKey.TABLE_RECORD_DELETE,
+        user: cookie?.user,
+        req: cookie,
+      });
+    }
+
     return await new BaseModelDelete(this).bulkAll({
       args,
       cookie,
@@ -6450,6 +6461,16 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     isBulkAllOperation = false,
     options: PermanentDeleteOptions = {},
   ) {
+    if (!options.skipPermissionCheck) {
+      await this.checkPermission({
+        entity: PermissionEntity.TABLE,
+        entityId: this.model.id,
+        permission: PermissionKey.TABLE_RECORD_DELETE,
+        user: cookie?.user,
+        req: cookie,
+      });
+    }
+
     return await new BaseModelDelete(this).permanentDeleteByIds(
       rowIds,
       cookie,
@@ -6486,6 +6507,14 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       });
     }
 
+    await this.checkPermission({
+      entity: PermissionEntity.TABLE,
+      entityId: this.model.id,
+      permission: PermissionKey.TABLE_RECORD_ADD,
+      user: req?.user,
+      req,
+    });
+
     await this.handleHooks('before.insert', null, data, req);
   }
 
@@ -6499,12 +6528,23 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       skipPermissionCheck?: boolean;
     },
   ): Promise<void> {
-    const { allowSystemColumn = false } = params || {};
+    const { allowSystemColumn = false, skipPermissionCheck = false } =
+      params || {};
 
     if (!allowSystemColumn && this.model.synced) {
       NcError.get(this.context).prohibitedSyncTableOperation({
         modelName: this.model.title,
         operation: 'insert',
+      });
+    }
+
+    if (!skipPermissionCheck) {
+      await this.checkPermission({
+        entity: PermissionEntity.TABLE,
+        entityId: this.model.id,
+        permission: PermissionKey.TABLE_RECORD_ADD,
+        user: req?.user,
+        req,
       });
     }
 
@@ -7068,12 +7108,20 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       });
     }
 
+    await this.checkPermission({
+      entity: PermissionEntity.TABLE,
+      entityId: this.model.id,
+      permission: PermissionKey.TABLE_RECORD_DELETE,
+      user: req?.user,
+      req,
+    });
+
     await this.handleHooks('before.delete', null, data, req);
   }
 
   public async beforeBulkDelete(
     _data: Record<string, any>[],
-    _req: NcRequest,
+    req: NcRequest,
     params?: {
       allowSystemColumn?: boolean;
     },
@@ -7086,6 +7134,14 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         operation: 'delete',
       });
     }
+
+    await this.checkPermission({
+      entity: PermissionEntity.TABLE,
+      entityId: this.model.id,
+      permission: PermissionKey.TABLE_RECORD_DELETE,
+      user: req?.user,
+      req,
+    });
   }
 
   protected async handleHooks(
@@ -12818,13 +12874,31 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
 
   async statsUpdate(_args: { count: number }) {}
 
-  async checkPermission(_params: {
+  async checkPermission(params: {
     entity: PermissionEntity;
     entityId: string | string[];
     permission: PermissionKey;
     user: any;
     req: any;
-  }) {}
+  }) {
+    // Field permissions (RECORD_FIELD_EDIT) are not enforced yet; only the
+    // table record add/delete grants are.
+    if (params.entity !== PermissionEntity.TABLE) return;
+    if (
+      params.permission !== PermissionKey.TABLE_RECORD_ADD &&
+      params.permission !== PermissionKey.TABLE_RECORD_DELETE
+    ) {
+      return;
+    }
+
+    for (const modelId of [params.entityId].flat()) {
+      await assertTableRecordPermission(this.context, {
+        modelId,
+        permission: params.permission,
+        user: params.user,
+      });
+    }
+  }
 
   /**
    * Returns RLS (Row-Level Security) filter conditions for the current user.

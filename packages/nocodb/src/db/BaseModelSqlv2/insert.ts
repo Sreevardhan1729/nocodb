@@ -436,6 +436,7 @@ export const baseModelInsert = (baseModel: IBaseModelSqlV2) => {
       if ('beforeBulkInsert' in baseModel) {
         await baseModel.beforeBulkInsert(insertDatas, cookie, {
           allowSystemColumn,
+          skipPermissionCheck,
         });
       }
 

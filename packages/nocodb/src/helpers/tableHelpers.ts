@@ -183,7 +183,7 @@ export async function hasTableVisibilityAccess(
 
   // if user not defined then check if table have default visibility for all users
   if (!user) {
-    return hasDefaultTableVisibility(tableId, context.permissions);
+    return hasDefaultTableVisibility(tableId, permissions);
   }
 
   // Base owners always have access

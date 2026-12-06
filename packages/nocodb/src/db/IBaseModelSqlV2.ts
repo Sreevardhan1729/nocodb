@@ -29,6 +29,8 @@ import type PQueue from 'p-queue';
 export interface PermanentDeleteOptions {
   /** Delete rows that were never trashed (rolling back a failed write). */
   includeLive?: boolean;
+  /** Skips the TABLE_RECORD_DELETE check for trusted system sweeps and rollbacks. */
+  skipPermissionCheck?: boolean;
 }
 
 /** The live linked record a belongs-to foreign key names, for grouping on it. */
@@ -190,6 +192,7 @@ export interface IBaseModelSqlV2 {
     req,
     params?: {
       allowSystemColumn?: boolean;
+      skipPermissionCheck?: boolean;
     },
   ): Promise<void>;
 

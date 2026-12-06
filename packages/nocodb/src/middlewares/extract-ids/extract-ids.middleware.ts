@@ -39,7 +39,10 @@ import type {
 } from '@nestjs/common';
 import { resolveShareAccessSource } from '~/helpers/accessSource';
 import { resolveRequestTimezones } from '~/helpers/requestTimezone';
-import { hasModelRoleVisibilityAccess } from '~/helpers/tableHelpers';
+import {
+  hasModelRoleVisibilityAccess,
+  hasTableVisibilityAccess,
+} from '~/helpers/tableHelpers';
 import {
   AutomationSection,
   Base,
@@ -161,7 +164,6 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
         nc_site_url: req.ncSiteUrl,
         // same as legacyExtractIds, so v1/v3 honour it like v2
         ...resolveRequestTimezones(req, req.ncApiVersion),
-        permissions: [],
       };
 
       let view;
@@ -1118,7 +1120,6 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
       timezone: context.timezone,
       readTimezone: context.readTimezone,
       is_api_token: req.user?.is_api_token,
-      permissions: [],
       ...(params.publicDataUuid ||
       params.sharedViewUuid ||
       params.sharedBaseUuid
@@ -1358,16 +1359,30 @@ export class AclMiddleware implements NestInterceptor {
       // );
     }
 
-    // Per-view role visibility, applied to routes that resolve a table or view
-    // by id. `ncTableId` was being stored for exactly this check but nothing
+    // Table visibility (the TABLE_VISIBILITY permission and per-view role
+    // visibility), applied to routes that resolve a table or view by id.
+    // `ncTableId` was being stored for exactly this check but nothing
     // consumed it, so hiding every view only removed the table from the list.
     if (
       req.context?.ncTableId &&
       req.user &&
       !isServiceUser(req.user) &&
       req.ncBaseId &&
-      !(await memoTableVisibility(req, req.context.ncTableId, roles, () =>
-        hasModelRoleVisibilityAccess(req.context, req.context.ncTableId, roles),
+      !(await memoTableVisibility(
+        req,
+        req.context.ncTableId,
+        roles,
+        async () =>
+          (await hasTableVisibilityAccess(
+            req.context,
+            req.context.ncTableId,
+            req.user,
+          )) &&
+          (await hasModelRoleVisibilityAccess(
+            req.context,
+            req.context.ncTableId,
+            roles,
+          )),
       ))
     ) {
       // 404, not 403 — matches `getTableWithAccessibleViews` and keeps the id

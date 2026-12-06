@@ -278,12 +278,19 @@ const checkForCurrentUserFilter = (currentFilters: FilterType[] = []) => {
     if (hasCurrentUserFilter) return
 
     for (const eachFilter of filters) {
+      if (!eachFilter) continue
+
+      // Removed filters are only marked as deleted until the view is saved;
+      // ignore them so the badge clears immediately.
+      if ((eachFilter as { status?: string }).status === 'delete') continue
+
       if (eachFilter.is_group && eachFilter.children?.length) {
         extractFilterArray(eachFilter.children)
       } else if (
+        typeof eachFilter.value === 'string' &&
         eachFilter.fk_column_id &&
         userColumnIds.value.includes(eachFilter.fk_column_id) &&
-        eachFilter.value?.includes(CURRENT_USER_TOKEN)
+        eachFilter.value.includes(CURRENT_USER_TOKEN)
       ) {
         hasCurrentUserFilter = true
       }
@@ -297,33 +304,41 @@ const checkForCurrentUserFilter = (currentFilters: FilterType[] = []) => {
   return hasCurrentUserFilter
 }
 
-if (isEeUI) {
-  const reloadViewDataListener = async (params: any) => {
-    if (params?.isFormFieldFilters) return
-    isCurrentUserFilterPresent.value = checkForCurrentUserFilter(Object.values(allFilters.value).flat(Infinity) as FilterType[])
-  }
+// A group's panel registers its conditions in `allFilters` only while it is mounted, so those entries
+// alone miss groups that are collapsed or not yet opened. Live (registered) groups win, since they hold
+// unsaved edits and removals; every other group is read from the store.
+const collectFiltersForCurrentUserCheck = (): FilterType[] => {
+  const registered = allFilters.value as Record<string, FilterType[]>
+  const live = Object.values(registered).flat(Infinity) as FilterType[]
 
-  reloadViewDataEventHook.on(reloadViewDataListener)
-
-  onBeforeUnmount(() => {
-    reloadViewDataEventHook.off(reloadViewDataListener)
-  })
-
-  watch(
-    [smatsheetAllFilters, nestedFilters, allFilters, filtersFromUrlParams],
-    () => {
-      isCurrentUserFilterPresent.value = checkForCurrentUserFilter(
-        !ncIsEmptyObject(allFilters.value)
-          ? (Object.values(allFilters.value).flat(Infinity) as FilterType[])
-          : [...smatsheetAllFilters.value, ...nestedFilters.value],
-      )
-    },
-    {
-      deep: true,
-      immediate: true,
-    },
+  const fromStore = ([...(smatsheetAllFilters.value || []), ...(nestedFilters.value || [])] as FilterType[]).filter(
+    (f) => f && !registered[f.fk_parent_id ?? 'root'],
   )
+
+  return [...live, ...fromStore]
 }
+
+const reloadViewDataListener = async (params: any) => {
+  if (params?.isFormFieldFilters) return
+  isCurrentUserFilterPresent.value = checkForCurrentUserFilter(collectFiltersForCurrentUserCheck())
+}
+
+reloadViewDataEventHook.on(reloadViewDataListener)
+
+onBeforeUnmount(() => {
+  reloadViewDataEventHook.off(reloadViewDataListener)
+})
+
+watch(
+  [smatsheetAllFilters, nestedFilters, allFilters, filtersFromUrlParams, nonDeletedFilters, userColumnIds],
+  () => {
+    isCurrentUserFilterPresent.value = checkForCurrentUserFilter(collectFiltersForCurrentUserCheck())
+  },
+  {
+    deep: true,
+    immediate: true,
+  },
+)
 
 watch(
   () => nonDeletedFilters.value.length,

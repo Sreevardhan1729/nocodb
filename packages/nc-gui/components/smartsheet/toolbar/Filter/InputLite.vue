@@ -60,6 +60,10 @@ provide(
 
 provide(ReadonlyInj, readOnly)
 
+// This component only ever renders a filter value, so mark it as such for cells
+// that change behavior in filters (e.g. offering the `@me` current-user option).
+provide(IsInFilterInj, ref(true))
+
 const checkTypeFunctions: Record<string, (column: ColumnType, abstractType?: string) => boolean> = {
   isSingleSelect,
   isMultiSelect,

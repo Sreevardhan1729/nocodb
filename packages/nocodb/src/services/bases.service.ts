@@ -11,6 +11,7 @@ import {
   isDataSourceIntegration,
   NcBaseError,
   OrgUserRoles,
+  PermissionEntity,
   SqlUiFactory,
   validateEntityName,
 } from 'nocodb-sdk';
@@ -35,7 +36,13 @@ import { parseConfigPayload } from '~/helpers/configPayload';
 import { validateDbConnectionTargets } from '~/helpers/validateDbConnectionHost';
 import { sanitizeBase } from '~/helpers/sanitizeBase';
 import syncMigration from '~/helpers/syncMigration';
-import { Base, BaseUser, Integration, IntegrationLink } from '~/models';
+import {
+  Base,
+  BaseUser,
+  Integration,
+  IntegrationLink,
+  Permission,
+} from '~/models';
 import Noco from '~/Noco';
 import { getToolDir } from '~/utils/nc-config';
 import NcConnectionMgrv2 from '~/utils/common/NcConnectionMgrv2';
@@ -99,6 +106,33 @@ export class BasesService {
     const { includeConfig = true } = param;
     const base = await Base.getWithInfo(context, param.baseId, includeConfig);
     return base;
+  }
+
+  /**
+   * The base's table permission grants, for the base payload. Every member
+   * gets them (the UI needs them to hide actions), so only fields that are
+   * safe for any member go out: subjects are bare ids, never emails.
+   */
+  async getTablePermissions(context: NcContext, baseId: string) {
+    const permissions = await Permission.list(context, baseId);
+
+    return permissions
+      .filter((p) => p.entity === PermissionEntity.TABLE)
+      .map((p) => ({
+        id: p.id,
+        entity: p.entity,
+        entity_id: p.entity_id,
+        permission: p.permission,
+        granted_type: p.granted_type,
+        granted_role: p.granted_role ?? null,
+        subjects: (p.subjects ?? []).map(({ type, id, hierarchy_scope }) => ({
+          type,
+          id,
+          ...(hierarchy_scope ? { hierarchy_scope } : {}),
+        })),
+        enforce_for_form: p.enforce_for_form,
+        enforce_for_automation: p.enforce_for_automation,
+      }));
   }
 
   sanitizeProject(base: any) {

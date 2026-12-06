@@ -126,6 +126,8 @@ const reloadVisibleDataHook = inject(ReloadVisibleDataHookInj, undefined)
 
 const { appInfo, isMobileMode, isAddNewRecordGridMode, setAddNewRecordGridMode } = useGlobal()
 
+const { isAllowed: isPermissionAllowed } = usePermissions()
+
 const { isPkAvail, isSqlView, eventBus, allFilters, sorts, isExternalSource, isViewOperationsAllowed } =
   useSmartsheetStoreOrThrow()
 
@@ -1070,6 +1072,9 @@ async function saveEmptyRow(rowObj: Row, before?: string) {
 }
 
 async function addEmptyRow(row?: number, skipUpdate = false, before?: string, overwrite: Record<string, any> = {}) {
+  // The server would reject the insert, once for every path that reaches this.
+  if (meta.value?.id && !isPermissionAllowed(PermissionEntity.TABLE, meta.value.id, PermissionKey.TABLE_RECORD_ADD)) return
+
   if (showRecordPlanLimitExceededModal({ focusBtn: null })) return
 
   if (removeInlineAddRecord.value && !before && !row && !skipUpdate) {

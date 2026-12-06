@@ -29,6 +29,8 @@ import type PQueue from 'p-queue';
 export interface PermanentDeleteOptions {
   /** Delete rows that were never trashed (rolling back a failed write). */
   includeLive?: boolean;
+  /** Skips the TABLE_RECORD_DELETE check for trusted system sweeps and rollbacks. */
+  skipPermissionCheck?: boolean;
 }
 
 /** The live linked record a belongs-to foreign key names, for grouping on it. */
@@ -80,8 +82,9 @@ export interface IBaseModelSqlV2 {
       before?: string;
       undo?: boolean;
       allowSystemColumn?: boolean;
-      // Consumed by the EE override to skip per-field edit-permission checks
-      // on trusted internal data-load paths (duplication / snapshot / import).
+      // Skips the table record-add check (and per-field edit checks where they
+      // are enforced) on trusted internal data-load paths (duplication /
+      // snapshot / import).
       skipPermissionCheck?: boolean;
       // Skip the attachment ownership check on those same trusted paths.
       skipAttachmentOwnershipCheck?: boolean;
@@ -190,6 +193,7 @@ export interface IBaseModelSqlV2 {
     req,
     params?: {
       allowSystemColumn?: boolean;
+      skipPermissionCheck?: boolean;
     },
   ): Promise<void>;
 

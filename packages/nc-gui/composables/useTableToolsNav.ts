@@ -16,9 +16,7 @@ export const useTableToolsNav = () => {
 
   const showWebhooksAction = computed(() => isUIAllowed('hookList') && !isSqlView.value)
 
-  const showPermissionsAction = computed(
-    () => isEeUI && isUIAllowed('tablePermission') && !isSqlView.value && showEEFeatures.value,
-  )
+  const showPermissionsAction = computed(() => isUIAllowed('tablePermission') && !isSqlView.value)
 
   const showRlsAction = computed(() => isEeUI && isUIAllowed('rlsManage') && !isSqlView.value && showEEFeatures.value)
 

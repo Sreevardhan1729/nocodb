@@ -288,7 +288,7 @@ export const baseModelInsert = (baseModel: IBaseModelSqlV2) => {
        * preserve order.
        */
       onInsertedPks?: (pks: (string | number)[]) => void;
-      /** Consumed by the EE override to skip per-field edit-permission checks. */
+      /** Trusted internal copies only: skips the table record-add check. */
       skipPermissionCheck?: boolean;
       /** Trusted internal copy paths only — see `prepareNocoData`. */
       skipAttachmentOwnershipCheck?: boolean;
@@ -436,6 +436,7 @@ export const baseModelInsert = (baseModel: IBaseModelSqlV2) => {
       if ('beforeBulkInsert' in baseModel) {
         await baseModel.beforeBulkInsert(insertDatas, cookie, {
           allowSystemColumn,
+          skipPermissionCheck,
         });
       }
 

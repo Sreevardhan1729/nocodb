@@ -365,6 +365,11 @@ export const permissionScopes = {
     'baseIntegrationLink',
     'baseIntegrationUnlink',
 
+    // Table permissions (creator+; TABLE_VISIBILITY is owner-only in the service)
+    'permissionList',
+    'permissionSet',
+    'permissionDelete',
+
     // Generic batch envelope (per-sub-op ACL runs inside the handler).
     'batch',
   ],
@@ -1039,6 +1044,9 @@ const permissionDescriptions: Record<string, string> = {
   exportCsv: 'export data to CSV',
   exportExcel: 'export data to Excel',
   sortList: 'view list of sorts',
+  permissionList: 'view table permissions',
+  permissionSet: 'set a table permission',
+  permissionDelete: 'delete a table permission',
   lookupSortList: 'view the sort config of a lookup field',
   filterList: 'view list of filters',
   baseInfoGet: 'view base information',

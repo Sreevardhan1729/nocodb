@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { RoleLabels, extractRolesObj, getProjectRole } from 'nocodb-sdk'
 import type { UserType, WorkspaceUserType } from 'nocodb-sdk'
 
 const props = withDefaults(
@@ -8,9 +9,12 @@ const props = withDefaults(
     onChange: (userIds: string[]) => void
     placeholder?: string
     disabled?: boolean
+    /** Show each member's base role next to them (needs `roles` on the users). */
+    showRoles?: boolean
   }>(),
   {
     disabled: false,
+    showRoles: false,
   },
 )
 
@@ -21,6 +25,12 @@ const { t } = useI18n()
 const isDropdownOpen = ref(false)
 
 const selectedUsers = computed(() => users.value.filter((user) => value.value.includes(user.fk_user_id!)))
+
+function roleLabel(user: any) {
+  const role = getProjectRole({ base_roles: extractRolesObj(user?.roles) })
+
+  return role ? RoleLabels[role as keyof typeof RoleLabels] : ''
+}
 
 function filterOption(input: string, option: NcListItemType) {
   return antSelectFilterOption(input, option, ['email', 'display_name'])
@@ -83,6 +93,9 @@ function filterOption(input: string, option: NcListItemType) {
 
           <template #listItemContent="{ option }">
             <NcUserInfo :user="option as UserType" class="min-w-0 flex-1 overflow-hidden" />
+            <span v-if="showRoles && roleLabel(option)" class="flex-none text-xs capitalize text-nc-content-gray-muted">
+              {{ roleLabel(option) }}
+            </span>
           </template>
 
           <template #listItemSelectedIcon> <NcSpanHidden /> </template>

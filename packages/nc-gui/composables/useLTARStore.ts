@@ -1,5 +1,7 @@
 import type { ColumnType, LinkToAnotherRecordType, LookupType, PaginatedType, RequestParams, TableType } from 'nocodb-sdk'
 import {
+  PermissionEntity,
+  PermissionKey,
   RelationTypes,
   UITypes,
   ViewTypes,
@@ -244,6 +246,8 @@ const [useProvideLTARStore, useLTARStore] = useInjectionState(
       return getMetaByKey(relatedBaseId as string, colOptions.value?.fk_related_model_id as string)
     })
 
+    const { isAllowed: isPermissionAllowed } = usePermissions()
+
     // Check if linked table is accessible based on is_private flag from API response only
     const isLinkedTableAccessible = computed(() => {
       // Interface pages never surface the data-app expanded form for a linked
@@ -253,6 +257,10 @@ const [useProvideLTARStore, useLTARStore] = useInjectionState(
       // which only serve "-" there (responses are pk + display value).
       if (interfaceDataApi) return false
       if (!colOptions.value?.fk_related_model_id) return true
+      // A table hidden from this user: its records can be seen only as display values.
+      if (!isPermissionAllowed(PermissionEntity.TABLE, colOptions.value.fk_related_model_id, PermissionKey.TABLE_VISIBILITY)) {
+        return false
+      }
       // Check if table is marked as private from API response
       return !(relatedTableMeta.value as any)?.is_private
     })

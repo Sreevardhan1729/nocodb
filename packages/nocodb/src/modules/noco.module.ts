@@ -146,6 +146,7 @@ import { ColumnsV3Controller } from '~/controllers/v3/columns-v3.controller';
 import { Datav3Controller } from '~/controllers/v3/data-v3.controller';
 import { FiltersV3Controller } from '~/controllers/v3/filters-v3.controller';
 import { SortsV3Controller } from '~/controllers/v3/sorts-v3.controller';
+import { PermissionsV3Controller } from '~/controllers/v3/permissions-v3.controller';
 import { TablesV3Controller } from '~/controllers/v3/tables-v3.controller';
 import { BulkDataAliasService } from '~/services/bulk-data-alias.service';
 import { CalendarDatasService } from '~/services/calendar-datas.service';
@@ -165,6 +166,7 @@ import { ColumnsV3Service } from '~/services/v3/columns-v3.service';
 import { DataV3Service } from '~/services/v3/data-v3.service';
 import { FiltersV3Service } from '~/services/v3/filters-v3.service';
 import { SortsV3Service } from '~/services/v3/sorts-v3.service';
+import { PermissionsV3Service } from '~/services/v3/permissions-v3.service';
 import { TablesV3Service } from '~/services/v3/tables-v3.service';
 import { ViewRowColorController } from '~/controllers/view-row-color.controller';
 import { WorkspaceUsersService } from '~/services/workspace-users.service';
@@ -265,6 +267,7 @@ export const nocoModuleMetadata = {
           ColumnsV3Controller,
           SortsV3Controller,
           FiltersV3Controller,
+          PermissionsV3Controller,
           /* Datas */
           DataTableController,
           DatasController,
@@ -351,6 +354,7 @@ export const nocoModuleMetadata = {
     ColumnsV3Service,
     SortsV3Service,
     FiltersV3Service,
+    PermissionsV3Service,
     NocoJobsService,
     McpTokenService,
     McpService,

@@ -78,7 +78,7 @@ export const LTARColsUpdater = (param: {
     const profiler = Profiler.start(`base-model/updateLTARCols`);
 
     // Same guard as the EE updater — EE falls back here for external sources.
-    // No-op in CE, where checkPermission is a stub.
+    // Field edit permissions are not enforced yet, so this passes today.
     const writtenLinkColIds = baseModel.model.columns
       .filter(
         (col) =>

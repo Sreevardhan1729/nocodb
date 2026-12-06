@@ -78,7 +78,13 @@ export class BasesController {
     });
 
     // Returns a copy — the original still carries the password.
-    return this.projectsService.sanitizeProject(base);
+    return {
+      ...this.projectsService.sanitizeProject(base),
+      permissions: await this.projectsService.getTablePermissions(
+        context,
+        baseId,
+      ),
+    };
   }
 
   @Acl('baseUpdate')

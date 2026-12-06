@@ -629,7 +629,8 @@ useRecordNavCommands({
   prev: onPrev,
   next: onNext,
   navShortcuts: ['ArrowLeft', 'ArrowRight'],
-  canSave: () => isAllowedAddNewRecord.value && !isSaveRecordBtnDisabled.value,
+  // Only a new record needs the add permission; edits to an existing one do not.
+  canSave: () => (!isNew.value || isAllowedAddNewRecord.value) && !isSaveRecordBtnDisabled.value,
   // `save` reports its own failures in the form.
   save: async () => {
     await save()
@@ -692,7 +693,7 @@ useActiveKeydownListener(
         return
       }
 
-      if (!isAllowedAddNewRecord.value || isSaveRecordBtnDisabled.value) {
+      if (isSaveRecordBtnDisabled.value) {
         return
       }
 

@@ -1,4 +1,9 @@
-import { getStandingRole, PermissionEntity, PermissionKey } from 'nocodb-sdk';
+import {
+  getStandingRole,
+  PermissionEntity,
+  PermissionKey,
+  ProjectRoles,
+} from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
 import { Permission } from '~/models';
 import { NcError } from '~/helpers/catchError';
@@ -27,14 +32,17 @@ export async function assertTableDataDownloadAllowed(
   if (!permission) return;
 
   const user = params.user;
+  const role = user ? getStandingRole(user) : null;
 
+  // Base owners bypass every grant, including "Nobody".
   const allowed =
     !!user?.id &&
-    (await Permission.isAllowed(context, permission, {
-      id: user.id,
-      role: getStandingRole(user),
-      is_agent: user.is_agent,
-    }));
+    (role === ProjectRoles.OWNER ||
+      (await Permission.isAllowed(context, permission, {
+        id: user.id,
+        role,
+        is_agent: user.is_agent,
+      })));
 
   if (!allowed) {
     NcError.get(context).forbidden(

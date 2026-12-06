@@ -3,6 +3,8 @@ import {
   isCreatedOrLastModifiedByCol,
   isLinksOrLTAR,
   ncIsObject,
+  PermissionEntity,
+  PermissionKey,
   RelationTypes,
   UITypes,
   ViewLockType,
@@ -53,10 +55,43 @@ export class PublicMetasService {
     context: NcContext,
     param: { sharedViewUuid: string; password: string },
   ) {
-    return this.pruneToExposedColumns(
+    const view = await this.pruneToExposedColumns(
       context,
       await this.loadViewMeta(context, param),
     );
+
+    return this.withFormSubmitGrant(context, view);
+  }
+
+  /**
+   * A shared form's submitter is anonymous, so a grant on the table's record
+   * add can never match them. Tell the form whether it is enforced for forms,
+   * so it can refuse submissions up front instead of failing on submit. Only
+   * what that needs goes out: no role, no subjects.
+   */
+  protected async withFormSubmitGrant<T extends View>(
+    context: NcContext,
+    view: T,
+  ): Promise<T> {
+    if (view?.type !== ViewTypes.FORM) return view;
+
+    const grants = await Permission.list(context, context.base_id);
+
+    (view as T & { permissions?: unknown[] }).permissions = grants
+      .filter(
+        (p) =>
+          p.entity === PermissionEntity.TABLE &&
+          p.entity_id === view.fk_model_id &&
+          p.permission === PermissionKey.TABLE_RECORD_ADD,
+      )
+      .map((p) => ({
+        entity: p.entity,
+        entity_id: p.entity_id,
+        permission: p.permission,
+        enforce_for_form: p.enforce_for_form,
+      }));
+
+    return view;
   }
 
   // Runs after every edition has added to `view.model.columns`. Keeps the

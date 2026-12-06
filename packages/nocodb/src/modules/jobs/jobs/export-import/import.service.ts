@@ -32,6 +32,7 @@ import type {
   SkippedViews,
 } from '~/helpers/exportImportHelpers';
 import { getCustomLinkParam } from '~/helpers/linkHelpers';
+import { importTablePermissions } from '~/helpers/importTablePermissions';
 import { validateImportSchema } from '~/utils/modelUtils';
 import { RowColorViewHelpers } from '~/helpers/rowColorViewHelpers';
 import { sanitizeColumnName } from '~/helpers';
@@ -200,14 +201,19 @@ export class ImportService {
   }
 
   async importPermissions(
-    _context: NcContext,
-    _param: {
+    context: NcContext,
+    param: {
       permissions: any[];
       getIdOrExternalId: (id: string) => string | undefined;
       req: NcRequest;
     },
   ) {
-    //  create permissions
+    await importTablePermissions(context, {
+      permissions: param.permissions,
+      getIdOrExternalId: param.getIdOrExternalId,
+      createdBy: param.req?.user?.id,
+      logger: this.logger,
+    });
   }
 
   async importModels(

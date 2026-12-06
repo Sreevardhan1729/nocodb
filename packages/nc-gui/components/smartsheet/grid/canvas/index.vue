@@ -3373,6 +3373,9 @@ function openColumnCreate(data: any) {
 }
 
 async function addEmptyRow(row?: number, skipUpdate = false, before?: string, overwrite = {}, path: Array<number> = []) {
+  // The server would reject the insert, once for every path that reaches this.
+  if (!isAddingEmptyRowPermitted.value) return
+
   if (showRecordPlanLimitExceededModal({ focusBtn: null })) return
 
   if (removeInlineAddRecord.value && !skipUpdate && !before && !row && !path.length) {

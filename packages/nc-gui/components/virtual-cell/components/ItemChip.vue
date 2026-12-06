@@ -23,6 +23,7 @@ const { item, value, column, readonly: readonlyProp } = toRefs(props)
 
 const {
   relatedTableMeta,
+  isLinkedTableAccessible,
   externalBaseUserRoles,
   targetViewColumns,
   whenTargetViewColumnsLoaded,
@@ -88,6 +89,8 @@ const isClickDisabled = computed(() => {
   if (interfacePageDataApi && !isBlueprint.value) return !interfaceExpandEnabled.value
 
   return (
+    // The linked record's table is hidden from this user, so the chip is display only.
+    (!isBlueprint.value && !isLinkedTableAccessible.value) ||
     (!active.value && !isExpandedForm.value && !opensFromLookupDropdown.value) ||
     isPublic.value ||
     isForm.value ||

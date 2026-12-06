@@ -57,27 +57,24 @@ watch(() => base.value?.id, loadMembers)
 
 const isResetting = ref(false)
 
+const isResetConfirmOpen = ref(false)
+
 const resetPermissions = () => {
-  if (!hasResettableGrant(props.tableId)) return
+  if (hasResettableGrant(props.tableId)) isResetConfirmOpen.value = true
+}
 
-  Modal.confirm({
-    title: t('objects.permissions.resetTablePermissions'),
-    content: t('objects.permissions.resetTablePermissionsDescription'),
-    okText: t('activity.resetPermissions'),
-    cancelText: t('general.cancel'),
-    onOk: async () => {
-      isResetting.value = true
+const onConfirmReset = async () => {
+  isResetting.value = true
 
-      try {
-        await resetTable(props.tableId)
-        message.success(t('objects.permissions.permissionsReset'))
-      } catch (e: any) {
-        message.error(await extractSdkResponseErrorMsg(e))
-      } finally {
-        isResetting.value = false
-      }
-    },
-  })
+  try {
+    await resetTable(props.tableId)
+    isResetConfirmOpen.value = false
+    message.success(t('objects.permissions.permissionsReset'))
+  } catch (e: any) {
+    message.error(await extractSdkResponseErrorMsg(e))
+  } finally {
+    isResetting.value = false
+  }
 }
 
 defineExpose({ resetPermissions })
@@ -136,5 +133,18 @@ defineExpose({ resetPermissions })
         </div>
       </div>
     </div>
+
+    <NcModalConfirm
+      v-model:visible="isResetConfirmOpen"
+      type="warning"
+      :title="$t('objects.permissions.resetTablePermissions')"
+      :content="$t('objects.permissions.resetTablePermissionsDescription')"
+      :ok-text="$t('activity.resetPermissions')"
+      :cancel-text="$t('general.cancel')"
+      :ok-props="{ type: 'danger', loading: isResetting }"
+      content-class="!line-clamp-none"
+      :mask-closable="!isResetting"
+      @ok="onConfirmReset"
+    />
   </div>
 </template>

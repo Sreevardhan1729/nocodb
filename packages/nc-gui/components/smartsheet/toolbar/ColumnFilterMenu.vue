@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { CURRENT_USER_TOKEN, type ColumnType, type FilterType, ViewLockType, ViewSettingOverrideOptions } from 'nocodb-sdk'
+import {
+  type ColumnType,
+  type FilterType,
+  type TableType,
+  UITypes,
+  ViewLockType,
+  ViewSettingOverrideOptions,
+  hasCurrentUserToken,
+} from 'nocodb-sdk'
 import type ColumnFilter from './ColumnFilter.vue'
 
 interface Props {
@@ -38,12 +46,15 @@ const filterComp = ref<typeof ColumnFilter>()
 
 const {
   allFilters: smatsheetAllFilters,
+  meta,
   nestedFilters,
   eventBus,
   filtersFromUrlParams,
   whereQueryFromUrl,
   filtersFromUrlParamsReadableErrors,
 } = useSmartsheetStoreOrThrow()
+
+const { getMeta } = useMetas()
 
 const { appearanceConfig: filteredOrSortedAppearanceConfig, userColumnIds } = useColumnFilteredOrSorted()
 
@@ -271,6 +282,35 @@ const combinedFilterLength = computed(() => filtersLength.value)
 
 const isCurrentUserFilterPresent = ref(false)
 
+// Lookups whose chain ends at a user field take `@me` too, but `userColumnIds` only knows the table's own columns.
+const lookupUserColumnIds = ref<string[]>([])
+
+watch(
+  () => meta.value,
+  async (tableMeta) => {
+    if (!tableMeta?.columns?.some((c) => c.uidt === UITypes.Lookup)) {
+      lookupUserColumnIds.value = []
+      return
+    }
+    try {
+      const columns = await composeColumnsForFilter({
+        rootMeta: tableMeta as TableType,
+        getMeta: (params) => getMeta({ ...params, disableError: true }),
+      })
+      lookupUserColumnIds.value = columns
+        .filter(
+          (c) =>
+            c.uidt === UITypes.Lookup &&
+            [UITypes.User, UITypes.CreatedBy, UITypes.LastModifiedBy].includes(c.filterUidt as UITypes),
+        )
+        .map((c) => c.id!)
+    } catch {
+      lookupUserColumnIds.value = []
+    }
+  },
+  { immediate: true },
+)
+
 const checkForCurrentUserFilter = (currentFilters: FilterType[] = []) => {
   let hasCurrentUserFilter = false
 
@@ -287,10 +327,9 @@ const checkForCurrentUserFilter = (currentFilters: FilterType[] = []) => {
       if (eachFilter.is_group && eachFilter.children?.length) {
         extractFilterArray(eachFilter.children)
       } else if (
-        typeof eachFilter.value === 'string' &&
         eachFilter.fk_column_id &&
-        userColumnIds.value.includes(eachFilter.fk_column_id) &&
-        eachFilter.value.includes(CURRENT_USER_TOKEN)
+        (userColumnIds.value.includes(eachFilter.fk_column_id) || lookupUserColumnIds.value.includes(eachFilter.fk_column_id)) &&
+        hasCurrentUserToken(eachFilter.value)
       ) {
         hasCurrentUserFilter = true
       }
@@ -330,7 +369,7 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  [smatsheetAllFilters, nestedFilters, allFilters, filtersFromUrlParams, nonDeletedFilters, userColumnIds],
+  [smatsheetAllFilters, nestedFilters, allFilters, filtersFromUrlParams, nonDeletedFilters, userColumnIds, lookupUserColumnIds],
   () => {
     isCurrentUserFilterPresent.value = checkForCurrentUserFilter(collectFiltersForCurrentUserCheck())
   },

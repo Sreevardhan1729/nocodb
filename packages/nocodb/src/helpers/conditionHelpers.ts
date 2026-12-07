@@ -1,4 +1,4 @@
-import { CURRENT_USER_TOKEN, UITypes } from 'nocodb-sdk';
+import { isCurrentUserToken, UITypes } from 'nocodb-sdk';
 import type { NcContext } from 'nocodb-sdk';
 import type Column from '~/models/Column';
 import type Filter from '~/models/Filter';
@@ -37,7 +37,7 @@ const replaceCurrentUserToken = (
   const next = value
     .split(',')
     .map((part) => {
-      if (part.trim().toLowerCase() !== CURRENT_USER_TOKEN) return part;
+      if (!isCurrentUserToken(part)) return part;
       replaced = true;
       return replacement;
     })

@@ -2,6 +2,7 @@ import type { PermissionGrantedType, PermissionRole } from 'nocodb-sdk'
 import {
   EVERYONE_DEFAULT_PERMISSION_KEYS,
   PermissionEntity,
+  PermissionKey,
   PermissionOptionValue,
   PermissionOptions,
   PermissionRoleMap,
@@ -98,8 +99,9 @@ export const usePermissions = () => {
 
     const role = getStandingRole({ base_roles: baseRoles.value ?? {} })
 
-    // Base owners bypass every grant, as on the server.
-    if (role === ProjectRoles.OWNER) return true
+    // As on the server, owners always see their tables; the data actions
+    // (add, delete, download) bind them like anyone else.
+    if (role === ProjectRoles.OWNER && permissionType === PermissionKey.TABLE_VISIBILITY) return true
 
     // A public form's submitter is anonymous: no grant matches, unless the
     // grant is not enforced for forms.

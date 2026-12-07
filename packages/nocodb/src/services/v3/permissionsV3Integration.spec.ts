@@ -212,6 +212,20 @@ describe('permissionSet', () => {
     expect(setSpy).not.toHaveBeenCalled();
   });
 
+  it('rejects a field grant, which nothing enforces yet', async () => {
+    await expect(
+      service.permissionSet(context, {
+        body: body({
+          entity: 'field',
+          entity_id: 'field-1',
+          permission: PermissionKey.RECORD_FIELD_EDIT,
+        }),
+        req: reqAs(ProjectRoles.OWNER),
+      }),
+    ).rejects.toThrow('not enforced yet');
+    expect(setSpy).not.toHaveBeenCalled();
+  });
+
   it('rejects a table from another base', async () => {
     (Model.get as jest.Mock).mockResolvedValue({
       id: 'table-1',

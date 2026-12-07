@@ -1,14 +1,9 @@
-import {
-  getStandingRole,
-  PermissionEntity,
-  PermissionKey,
-  ProjectRoles,
-} from 'nocodb-sdk';
+import { getStandingRole, PermissionEntity, PermissionKey } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
 import { Permission } from '~/models';
 import { NcError } from '~/helpers/catchError';
 
-/** Throws 403 unless the caller passes the table's TABLE_DATA_DOWNLOAD grant; no grant means everyone. */
+/** Throws 403 unless the caller passes the table's TABLE_DATA_DOWNLOAD grant; no grant means everyone. Owners are not exempt. */
 export async function assertTableDataDownloadAllowed(
   context: NcContext,
   params: {
@@ -34,15 +29,14 @@ export async function assertTableDataDownloadAllowed(
   const user = params.user;
   const role = user ? getStandingRole(user) : null;
 
-  // Base owners bypass every grant, including "Nobody".
+  // No owner bypass: "Nobody" binds owners too. They can still change the grant.
   const allowed =
     !!user?.id &&
-    (role === ProjectRoles.OWNER ||
-      (await Permission.isAllowed(context, permission, {
-        id: user.id,
-        role,
-        is_agent: user.is_agent,
-      })));
+    (await Permission.isAllowed(context, permission, {
+      id: user.id,
+      role,
+      is_agent: user.is_agent,
+    }));
 
   if (!allowed) {
     NcError.get(context).forbidden(

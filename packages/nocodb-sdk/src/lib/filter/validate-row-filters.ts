@@ -19,7 +19,7 @@ import { getLookupColumnType } from '~/lib/columnHelper/utils/get-lookup-column-
 import { getNodejsTimezone } from '~/lib/timezoneUtils';
 import { ColumnHelper } from '~/lib/columnHelper/column-helper';
 import { parseCheckboxValue } from '~/lib/columnHelper/utils/parser';
-import { CURRENT_USER_TOKEN } from '~/lib/globals';
+import { isCurrentUserToken } from '~/lib/userHelper';
 import { getMetaWithCompositeKey } from '~/lib/helpers/metaHelpers';
 import {
   DATE_RANGE_SUB_OP,
@@ -288,7 +288,7 @@ export class RowFilterValidator {
           const filterValues = (ncToString(filter.value).split(',') || []).map(
             (v) => {
               let result = v.trim();
-              if (result === CURRENT_USER_TOKEN) {
+              if (isCurrentUserToken(result)) {
                 result = params.options?.currentUser?.id ?? result;
               }
               return result;

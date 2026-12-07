@@ -81,7 +81,7 @@ const isPageDesignerPreviewPanel = computed(() => {
 
 const options = computed(() => {
   const currentUserField: any[] = []
-  if (isEeUI && isInFilter.value) {
+  if (isInFilter.value) {
     currentUserField.push({
       id: CURRENT_USER_TOKEN,
       display_name: t('title.currentUser'),

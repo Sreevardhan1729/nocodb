@@ -77,6 +77,14 @@ export class PermissionsV3Service {
 
     this.validateShape(context, body);
 
+    // Nothing reads a field grant yet, so storing one would report a lock that
+    // is not applied. Existing grants can still be listed and deleted.
+    if (body.entity === PermissionEntity.FIELD) {
+      NcError.get(context).badRequest(
+        'Field permissions are not enforced yet, so they cannot be set. Use the table permissions instead.',
+      );
+    }
+
     if (body.permission === PermissionKey.TABLE_VISIBILITY) {
       this.assertOwner(context, req);
     }

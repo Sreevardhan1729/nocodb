@@ -4,7 +4,6 @@ import {
   NcAccessSource,
   PermissionEntity,
   PermissionKey,
-  ProjectRoles,
   ServiceUserType,
 } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
@@ -37,7 +36,9 @@ const AUTOMATION_SERVICE_USERS = [
  *
  * - No grant: allowed. The default (Editors & up) is already enforced by the
  *   route ACL, so a missing grant must not tighten it.
- * - Base owners bypass every grant, including "Nobody".
+ * - Base owners get no bypass: "Nobody" binds them too. They can always change
+ *   the grant (permission management is not gated by it), so they cannot lock
+ *   themselves out.
  * - Shared forms are anonymous: a grant never matches them, so they are denied
  *   when `enforce_for_form` is set and allowed otherwise.
  * - Automation / workflow service users follow `enforce_for_automation` the
@@ -92,8 +93,6 @@ export async function assertTableRecordPermission(
   }
 
   const role = getStandingRole(user);
-
-  if (role === ProjectRoles.OWNER) return;
 
   const allowed = await Permission.isAllowed(context, grant, {
     id: user.id,

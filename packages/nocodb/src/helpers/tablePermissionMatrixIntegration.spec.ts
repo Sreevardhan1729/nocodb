@@ -80,7 +80,8 @@ const grantOf = (key: PermissionKey, overrides: Partial<Permission>) =>
     ...overrides,
   });
 
-// Who passes each kind of grant. Owners bypass all of them.
+// Who passes each kind of grant. Owners bypass only table visibility (see
+// OWNER_BOUND below); the data gates bind them like anyone else.
 const GRANTS: Record<
   string,
   { overrides?: Partial<Permission>; allowed: ActorName[] }
@@ -109,8 +110,27 @@ const GRANTS: Record<
   },
   nobody: {
     overrides: { granted_type: PermissionGrantedType.NOBODY },
-    allowed: ['owner'],
+    allowed: [],
   },
+};
+
+// Visibility stays open to owners: hiding a table from the one person who
+// manages its permissions would leave nobody able to reach it.
+const OWNER_BOUND = (gateName: string) => gateName !== 'TABLE_VISIBILITY';
+
+const expectedAllowed = (
+  gateName: string,
+  grantName: string,
+  allowed: ActorName[],
+) => {
+  if (OWNER_BOUND(gateName)) {
+    return grantName === 'specific users'
+      ? allowed.filter((a) => a !== 'owner')
+      : allowed;
+  }
+  return grantName === 'nobody' || grantName === 'specific users'
+    ? [...allowed, 'owner']
+    : allowed;
 };
 
 const passes = async (fn: () => Promise<unknown>) => {
@@ -166,7 +186,7 @@ const GATES: Record<
 };
 
 describe.each(Object.entries(GATES))('%s', (_name, gate) => {
-  describe.each(Object.entries(GRANTS))('%s', (_grantName, grant) => {
+  describe.each(Object.entries(GRANTS))('%s', (grantName, grant) => {
     it.each(ALL)('%s', async (name) => {
       const grants = grant.overrides
         ? [grantOf(gate.key, grant.overrides)]
@@ -174,7 +194,7 @@ describe.each(Object.entries(GATES))('%s', (_name, gate) => {
       jest.spyOn(Permission, 'list').mockResolvedValue(grants);
 
       await expect(gate.check(ACTORS[name], grants)).resolves.toBe(
-        grant.allowed.includes(name),
+        expectedAllowed(_name, grantName, grant.allowed).includes(name),
       );
     });
   });

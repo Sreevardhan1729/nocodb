@@ -17794,7 +17794,7 @@
               "TABLE_DATA_DOWNLOAD",
               "RECORD_FIELD_EDIT"
             ],
-            "description": "`TABLE_*` keys attach to a table, `RECORD_FIELD_EDIT` to a field. `TABLE_DATA_DOWNLOAD` controls CSV, Excel and JSON downloads; with no grant, every base member can download."
+            "description": "`TABLE_*` keys attach to a table. `RECORD_FIELD_EDIT` attaches to a field but is not enforced yet, so setting it is rejected. `TABLE_DATA_DOWNLOAD` controls CSV, Excel and JSON downloads; with no grant, every base member can download."
           },
           "granted_type": {
             "type": "string",
@@ -17889,7 +17889,7 @@
               "TABLE_DATA_DOWNLOAD",
               "RECORD_FIELD_EDIT"
             ],
-            "description": "`TABLE_*` keys attach to a table, `RECORD_FIELD_EDIT` to a field. `TABLE_DATA_DOWNLOAD` controls CSV, Excel and JSON downloads; with no grant, every base member can download."
+            "description": "`TABLE_*` keys attach to a table. `RECORD_FIELD_EDIT` attaches to a field but is not enforced yet, so setting it is rejected. `TABLE_DATA_DOWNLOAD` controls CSV, Excel and JSON downloads; with no grant, every base member can download."
           },
           "granted_type": {
             "type": "string",

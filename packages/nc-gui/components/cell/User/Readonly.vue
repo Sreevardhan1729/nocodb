@@ -219,7 +219,7 @@ const isCollaborator = (userIdOrEmail) => {
           class="rounded-tag max-w-full !pl-0"
           :color="
             selectedOpt.value === CURRENT_USER_TOKEN
-              ? themeV4Colors.brand[50]
+              ? getColor(themeV4Colors.brand[50])
               : getColor('var(--nc-bg-gray-medium)', 'var(--nc-bg-gray-light)')
           "
         >

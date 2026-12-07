@@ -135,8 +135,11 @@ const usernameInitials = computed(() => {
         showPlaceholderIcon || (userIcon.icon && userIcon.iconType === IconType.IMAGE) ? undefined : backgroundColor,
     }"
   >
-    <div v-if="showPlaceholderIcon" class="border-1 border-nc-border-gray-medium rounded-full overflow-hidden">
-      <img src="~assets/img/placeholder/avatar.png" class="!w-full h-full flex-none" />
+    <div
+      v-if="showPlaceholderIcon"
+      class="relative w-full h-full border-1 border-nc-border-gray-medium rounded-full overflow-hidden"
+    >
+      <img src="~assets/img/placeholder/avatar.png" class="absolute inset-0 !w-full !h-full object-cover" />
     </div>
     <CellAttachmentPreviewImage
       v-else-if="userIcon.icon && userIcon.iconType === IconType.IMAGE"

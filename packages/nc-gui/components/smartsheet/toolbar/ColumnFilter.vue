@@ -509,6 +509,10 @@ watch(
   },
 )
 
+watch(nonDeletedFilters, (list) => {
+  allFilters.value[parentId?.value ?? 'root'] = [...list]
+})
+
 watch(activeFiltersCount, (count) => emit('update:filtersLength', count))
 
 // EE only: Watch the smartsheet store's allFilters for external changes (e.g. from PinnedFilters)

@@ -137,21 +137,6 @@ export function hasDefaultTableVisibility(
 }
 
 /**
- * Whether a shared view or form may publish this table. A share link is open to
- * anyone, so only a table with the default visibility (Everyone) qualifies; any
- * restriction keeps it off the link. Read in the table's own base.
- */
-export async function isTableVisibleToPublicShare(
-  context: NcContext,
-  tableId: string,
-): Promise<boolean> {
-  return hasDefaultTableVisibility(
-    tableId,
-    await Permission.list(context, context.base_id),
-  );
-}
-
-/**
  * Check if a table has "Viewers & up" table visibility
  * Returns true if the TABLE_VISIBILITY permission is set to "Viewers & up"
  * (granted_type: 'role', granted_role: 'viewer')

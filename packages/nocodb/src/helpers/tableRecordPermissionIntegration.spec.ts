@@ -137,7 +137,7 @@ describe('assertTableRecordPermission', () => {
     ).rejects.toThrow('You do not have permission');
   });
 
-  it('lets base owners bypass a Nobody grant', async () => {
+  it('binds base owners to a Nobody grant', async () => {
     withGrants(
       grant({
         granted_type: PermissionGrantedType.NOBODY,
@@ -145,9 +145,9 @@ describe('assertTableRecordPermission', () => {
       }),
     );
 
-    await expect(
-      check(userWithRole(ProjectRoles.OWNER)),
-    ).resolves.toBeUndefined();
+    await expect(check(userWithRole(ProjectRoles.OWNER))).rejects.toThrow(
+      'You do not have permission',
+    );
     await expect(check(userWithRole(ProjectRoles.CREATOR))).rejects.toThrow(
       'You do not have permission',
     );

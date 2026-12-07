@@ -1,7 +1,7 @@
 import {
-  CURRENT_USER_TOKEN,
   EventType,
   UITypes,
+  hasCurrentUserToken,
   isBcryptHash,
   isLinksOrLTAR,
   isSingleRecordLinkColumn,
@@ -259,7 +259,7 @@ export function classifyUnloadedRowUpdate({
  * without a viewer, so its matched-view lists never include such a view: membership is unknown.
  */
 export function hasViewerScopedFilter(filters: Array<{ value?: unknown }>): boolean {
-  return filters.some((filter) => `${filter.value ?? ''}`.split(',').some((value) => value.trim() === CURRENT_USER_TOKEN))
+  return filters.some((filter) => hasCurrentUserToken(`${filter.value ?? ''}`))
 }
 
 const isSameMetaValue = (a: unknown, b: unknown) => {

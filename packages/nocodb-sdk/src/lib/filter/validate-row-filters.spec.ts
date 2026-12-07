@@ -942,6 +942,27 @@ describe('validateRowFilters', () => {
       ).toBe(false);
     });
 
+    it('should treat the current user token case-insensitively, like the server', () => {
+      const filters: FilterType[] = [
+        {
+          fk_column_id: '5',
+          comparison_op: 'anyof',
+          value: '@ME',
+        },
+      ];
+      const data = { CreatedBy: { id: 'user1', email: 'user1@example.com' } };
+      expect(
+        validateRowFilters({
+          filters,
+          data,
+          columns: mockColumns,
+          client: mockClient,
+          metas: mockMetas,
+          options: { currentUser },
+        })
+      ).toBe(true);
+    });
+
     it('should correctly evaluate "allof" for multiple users', () => {
       const filters: FilterType[] = [
         { fk_column_id: '5', comparison_op: 'allof', value: 'user1, user2' },

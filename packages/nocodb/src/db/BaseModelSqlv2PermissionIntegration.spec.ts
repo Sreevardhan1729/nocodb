@@ -115,15 +115,15 @@ describe('BaseModelSqlv2 record add', () => {
       expect(handleHooks).toHaveBeenCalledTimes(1);
     });
 
-    it('rejects everyone but the owner when the grant is Nobody', async () => {
+    it('rejects everyone, owners included, when the grant is Nobody', async () => {
       withGrants(grant(ADD, { granted_type: PermissionGrantedType.NOBODY }));
 
       await expect(run[hook](reqFor(ProjectRoles.CREATOR))).rejects.toThrow(
         ADD_DENIED,
       );
-      await expect(
-        run[hook](reqFor(ProjectRoles.OWNER)),
-      ).resolves.toBeUndefined();
+      await expect(run[hook](reqFor(ProjectRoles.OWNER))).rejects.toThrow(
+        ADD_DENIED,
+      );
     });
 
     it('only lets the named users through a specific-users grant', async () => {
@@ -225,15 +225,15 @@ describe('BaseModelSqlv2 record delete', () => {
       ).resolves.not.toThrow();
     });
 
-    it('rejects everyone but the owner when the grant is Nobody', async () => {
+    it('rejects everyone, owners included, when the grant is Nobody', async () => {
       withGrants(grant(DELETE, { granted_type: PermissionGrantedType.NOBODY }));
 
       await expect(run[hook](reqFor(ProjectRoles.CREATOR))).rejects.toThrow(
         DELETE_DENIED,
       );
-      await expect(
-        run[hook](reqFor(ProjectRoles.OWNER)),
-      ).resolves.not.toThrow();
+      await expect(run[hook](reqFor(ProjectRoles.OWNER))).rejects.toThrow(
+        DELETE_DENIED,
+      );
     });
 
     it('does not change the default when there is no grant', async () => {

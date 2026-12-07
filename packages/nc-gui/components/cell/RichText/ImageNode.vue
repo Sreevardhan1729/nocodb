@@ -99,14 +99,15 @@ onBeforeUnmount(() => stopDrag?.())
 .nc-rich-image-handle {
   @apply absolute bottom-1 w-2.5 h-2.5 rounded-sm;
 
-  // A bigger hit area on touch screens
-  @media (pointer: coarse) {
-    @apply w-4 h-4;
-  }
-
   background: var(--nc-bg-default);
   border: 1.5px solid var(--nc-border-brand);
   touch-action: none;
+
+  // A bigger hit area on touch screens. Last, so Sass keeps the declarations
+  // above in source order (mixed-decls).
+  @media (pointer: coarse) {
+    @apply w-4 h-4;
+  }
 }
 
 .nc-rich-image-handle-left {
